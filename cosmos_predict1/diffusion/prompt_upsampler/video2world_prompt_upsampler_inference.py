@@ -20,23 +20,23 @@ Command:
 
 """
 
+from __future__ import annotations
+
 import argparse
 import os
 from math import ceil
 
 from PIL import Image
 
-from cosmos_predict1.autoregressive.configs.base.model_config import create_vision_language_model_config
-from cosmos_predict1.autoregressive.model import AutoRegressiveModel
-from cosmos_predict1.auxiliary.guardrail.common import presets as guardrail_presets
-from cosmos_predict1.diffusion.prompt_upsampler.inference import chat_completion
 from cosmos_predict1.utils import log
-from cosmos_predict1.utils.io import load_from_fileobj
 
 
 def create_vlm_prompt_upsampler(
     checkpoint_dir: str, tokenizer_ckpt_path: str = "mistral-community/pixtral-12b"
 ) -> AutoRegressiveModel:
+    from cosmos_predict1.autoregressive.configs.base.model_config import create_vision_language_model_config
+    from cosmos_predict1.autoregressive.model import AutoRegressiveModel
+
     """
     Load the fine-tuned pixtral model for SimReady.
     If pixtral_ckpt is not provided, use the pretrained checkpoint.
@@ -72,6 +72,8 @@ def resize_image(image: Image.Image, max_size: int = 1024) -> Image.Image:
 
 
 def prepare_dialog(image_or_video_path: str) -> list[dict]:
+    from cosmos_predict1.utils.io import load_from_fileobj
+
     if image_or_video_path.endswith(".mp4"):
         video_np, _ = load_from_fileobj(image_or_video_path, format="mp4")
         image_frame = video_np[-1]
@@ -95,6 +97,8 @@ Focus only on the content, no filler words or descriptions on the style. Never m
 
 
 def run_chat_completion(pixtral: AutoRegressiveModel, dialog: list[dict], **inference_args) -> str:
+    from cosmos_predict1.diffusion.prompt_upsampler.inference import chat_completion
+
     default_args = {
         "max_gen_len": 400,
         "temperature": 0,
@@ -132,6 +136,8 @@ def parse_args():
 
 
 def main(args):
+    from cosmos_predict1.auxiliary.guardrail.common import presets as guardrail_presets
+
     guardrail_runner = guardrail_presets.create_text_guardrail_runner(args.checkpoint_dir)
 
     pixtral = create_vlm_prompt_upsampler(os.path.join(args.checkpoint_dir, args.prompt_upsampler_dir))

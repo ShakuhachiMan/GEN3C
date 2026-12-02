@@ -280,7 +280,7 @@ def demo(args):
     frame_buffer_max = pipeline.model.frame_buffer_max
     generator = torch.Generator(device=device).manual_seed(args.seed)
     sample_n_frames = pipeline.model.chunk_size
-    moge_model = MoGeModel.from_pretrained("Ruicheng/moge-vitl").to(device)
+    moge_model = MoGeModel.from_pretrained(os.path.join(args.checkpoint_dir, "moge-vitl", "model.pt")).to(device)
 
     if args.num_gpus > 1:
         pipeline.model.net.enable_context_parallel(process_group)
